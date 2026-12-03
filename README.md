@@ -56,11 +56,4 @@ I build APIs and backend systems that real people depend on. My main work is **P
 
 ---
 
-### 📊 GitHub Stats
-
-<p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=shamsuddeein&show_icons=true&theme=github_dark" alt="Shamsuddeen's GitHub stats" height="165" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=shamsuddeein&layout=compact&theme=github_dark" alt="Top languages" height="165" />
-</p>
-
 <p align="center"><i>Build something people can depend on.</i></p>
