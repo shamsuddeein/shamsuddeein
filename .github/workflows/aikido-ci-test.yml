@@ -14,6 +14,7 @@ jobs:
           key=os.environ['AIKIDO_CI_API_KEY']
           base='https://app.aikido.dev/api/integrations/continuous_integration'
           sha=os.environ.get('GITHUB_SHA','')
+          rid='R_kgDOS89UCw'
           def call(method,path,body=None):
               req=urllib.request.Request(base+path,method=method,data=json.dumps(body).encode() if body is not None else None,headers={'X-AIK-API-SECRET':key,'Content-Type':'application/json'})
               try:
@@ -21,7 +22,7 @@ jobs:
                       txt=r.read().decode()[:2000]; print(method,path,r.status,txt); return txt
               except urllib.error.HTTPError as e:
                   txt=e.read().decode()[:2000]; print(method,path,e.code,txt); return txt
-          out=call('POST','/scan/repository',{'repository_id':4360802,'branch_name':'intigriti-ci-marker','base_commit_id':sha,'head_commit_id':sha})
+          out=call('POST','/scan/repository',{'repository_id':rid,'branch_name':'main','base_commit_id':sha,'head_commit_id':sha})
           try:
               sid=json.loads(out).get('scan_id')
           except Exception:
@@ -31,8 +32,8 @@ jobs:
                   time.sleep(10)
                   t=call('GET',f'/scan/repository?scan_id={sid}')
                   if 'scan_completed' in t and 'true' in t.lower(): break
-          call('POST','/scan/custom',{'repository_id':4360802,'branch_name':'intigriti-ci-marker','payload_type':'checkov','payload':json.dumps({'intigriti_marker':'benign','results':{'passed_checks':[],'failed_checks':[]}})})
-          call('POST','/scan/custom',{'repository_id':4360802,'branch_name':'intigriti-ci-marker','payload_type':'json-sbom','payload':json.dumps({'intigriti_marker':'benign','bomFormat':'CycloneDX','specVersion':'1.5','components':[]})})
+          call('POST','/scan/custom',{'repository_id':rid,'branch_name':'intigriti-ci-marker','payload_type':'checkov','payload':{'intigriti_marker':'benign','results':{'passed_checks':[],'failed_checks':[]}}})
+          call('POST','/scan/custom',{'repository_id':rid,'branch_name':'intigriti-ci-marker','payload_type':'json-sbom','payload':{'intigriti_marker':'benign','bomFormat':'CycloneDX','specVersion':'1.5','components':[]}})
           cov=base64.b64encode(gzip.compress(b'intigriti_marker benign coverage\nSF:README.md\nLF:1\nLH:1\nend_of_record\n')).decode()
-          call('POST','/scan/code_coverage',{'repository_id':4360802,'branch_name':'intigriti-ci-marker','commit_id':sha,'files':[{'file_name':'coverage.info','content':cov}]})
+          call('POST','/scan/code_coverage',{'repository_id':rid,'branch_name':'intigriti-ci-marker','commit_sha':sha,'files':[{'file_name':'coverage.info','content':cov}]})
           PY
