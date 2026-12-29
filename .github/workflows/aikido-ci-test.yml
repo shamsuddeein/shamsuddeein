@@ -23,5 +23,5 @@ jobs:
               except urllib.error.HTTPError as e:
                   txt=e.read().decode()[:2000]; print(method,path,e.code,txt); return txt
           cov=base64.b64encode(gzip.compress(b'intigriti_marker benign coverage\nSF:README.md\nLF:1\nLH:1\nend_of_record\n')).decode()
-          call('POST','/scan/code_coverage',{'repository_id':rid,'branch_name':'intigriti-ci-marker','commit_sha':sha,'repository_source_paths':['.'],'eof':True,'files':[{'file_name':'coverage.info','content':cov,'eof':True}]})
+          call('POST','/scan/code_coverage',{'repository_id':rid,'branch_name':'intigriti-ci-marker','commit_sha':sha,'repository_source_paths':['.'],'eof':{'README.md':1},'files':[{'file_name':'coverage.info','content':cov}]})
           PY
