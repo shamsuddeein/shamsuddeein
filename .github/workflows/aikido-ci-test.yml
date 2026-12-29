@@ -22,9 +22,6 @@ jobs:
                       txt=r.read().decode()[:2000]; print(method,path,r.status,txt); return txt
               except urllib.error.HTTPError as e:
                   txt=e.read().decode()[:2000]; print(method,path,e.code,txt); return txt
-          sarif={'version':'2.1.0','$schema':'https://json.schemastore.org/sarif-2.1.0.json','runs':[{'tool':{'driver':{'name':'intigriti-marker','informationUri':'https://example.invalid','rules':[]}},'results':[]}]}
-          call('POST','/scan/custom',{'repository_id':rid,'branch_name':'intigriti-ci-marker','payload_type':'checkov','payload':sarif})
-          call('POST','/scan/custom',{'repository_id':rid,'branch_name':'intigriti-ci-marker','container_image_name':'intigriti-marker-own','payload_type':'json-sbom','payload':{'intigriti_marker':'benign','bomFormat':'CycloneDX','specVersion':'1.5','components':[]}})
           cov=base64.b64encode(gzip.compress(b'intigriti_marker benign coverage\nSF:README.md\nLF:1\nLH:1\nend_of_record\n')).decode()
-          call('POST','/scan/code_coverage',{'repository_id':rid,'branch_name':'intigriti-ci-marker','commit_sha':sha,'repository_source_paths':['.'],'files':[{'file_name':'coverage.info','content':cov}]})
+          call('POST','/scan/code_coverage',{'repository_id':rid,'branch_name':'intigriti-ci-marker','commit_sha':sha,'repository_source_paths':['.'],'eof':True,'files':[{'file_name':'coverage.info','content':cov,'eof':True}]})
           PY
