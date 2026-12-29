@@ -10,7 +10,7 @@ jobs:
           AIKIDO_CI_API_KEY: ${{ secrets.AIKIDO_CI_API_KEY }}
         run: |
           python3 - <<'PY'
-          import os, json, gzip, base64, urllib.request, urllib.error, time
+          import os, json, gzip, base64, urllib.request, urllib.error
           key=os.environ['AIKIDO_CI_API_KEY']
           base='https://app.aikido.dev/api/integrations/continuous_integration'
           sha=os.environ.get('GITHUB_SHA','')
@@ -23,9 +23,8 @@ jobs:
               except urllib.error.HTTPError as e:
                   txt=e.read().decode()[:2000]; print(method,path,e.code,txt); return txt
           cov=base64.b64encode(gzip.compress(b'intigriti_marker benign coverage\nSF:README.md\nLF:1\nLH:1\nend_of_record\n')).decode()
-          call('POST','/scan/code_coverage',{'repository_id':rid,'branch_name':'intigriti-ci-marker','commit_sha':sha,'repository_source_paths':['.'],'eof':{'README.md':1},'files':[{'filename':'coverage.info','content':cov}]})
-          sarif={'version':'2.1.0','$schema':'https://example.invalid/sarif.json','runs':[{'tool':{'driver':{'name':'intigriti-marker','informationUri':'https://example.invalid/intigriti-marker','rules':[{'id':'MARKER1','name':'intigriti-marker','helpUri':'https://example.invalid/help','shortDescription':{'text':'benign marker'}}]}},'results':[{'ruleId':'MARKER1','message':{'text':'benign marker https://example.invalid/result'},'locations':[{'physicalLocation':{'artifactLocation':{'uri':'README.md'},'region':{'startLine':1}}}]}]}]}
-          call('POST','/scan/custom',{'repository_id':rid,'branch_name':'intigriti-ci-marker','payload_type':'checkov','payload':sarif})
-          sbom={'bomFormat':'CycloneDX','specVersion':'1.5','metadata':{'component':{'type':'application','name':'intigriti-marker-own','bom-ref':'root'}},'components':[{'type':'library','name':'intigriti-marker','version':'1.0.0','purl':'pkg:generic/intigriti-marker@1.0.0?download_url=https://example.invalid/intigriti-marker.tgz','externalReferences':[{'type':'distribution','url':'https://example.invalid/intigriti-marker.tgz'}]}]}
-          call('POST','/scan/custom',{'repository_id':rid,'branch_name':'intigriti-ci-marker','container_image_name':'intigriti-marker-own','payload_type':'json-sbom','payload':sbom})
+          call('POST','/scan/code_coverage',{'repository_id':rid,'branch_name':'intigriti-ci-marker','commit_sha':sha,'repository_source_paths':['.'],'eof':{'README.md':1},'format':'lcov','files':[{'filename':'coverage.info','format':'lcov','content':cov}]})
+          for xrid in ['shamocrypto/mergify-test','mergify-test']:
+              print('cross-workspace repository_id',xrid)
+              call('POST','/scan/repository',{'repository_id':xrid,'branch_name':'main','base_commit_id':sha,'head_commit_id':sha})
           PY
