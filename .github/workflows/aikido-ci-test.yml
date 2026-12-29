@@ -22,7 +22,5 @@ jobs:
               except urllib.error.HTTPError as e:
                   txt=e.read().decode()[:2000]; print(method,path,e.code,txt); return txt
           cov=base64.b64encode(gzip.compress(b'intigriti_marker benign coverage\nSF:README.md\nLF:1\nLH:1\nend_of_record\n')).decode()
-          call('POST','/scan/code_coverage',{'repository_id':4360802,'branch_name':'intigriti-ci-marker','commit_sha':sha,'repository_source_paths':['.'],'eof':{'README.md':1},'format':'lcov','files':[{'filename':'coverage.info','format':'lcov','content':cov}]})
-          call('POST','/scan/repository',{'repository_id':4180713,'branch_name':'main','base_commit_id':sha,'head_commit_id':sha})
-          call('POST','/scan/repository',{'repository_id':'4180713','branch_name':'main','base_commit_id':sha,'head_commit_id':sha})
+          call('POST','/scan/code_coverage',{'repository_id':'4360802','branch_name':'intigriti-ci-marker','commit_sha':sha,'repository_source_paths':['.'],'eof':{'README.md':1},'format':'lcov','files':[{'filename':'coverage.info','format':'lcov','content':cov}]})
           PY
